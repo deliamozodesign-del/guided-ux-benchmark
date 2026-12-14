@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<!--
+  PLANTILLA DEL INFORME EN DIAPOSITIVAS · guided-ux-benchmark
+  Guion, variantes y reglas visuales: references/diapositivas.md
+
+  Cómo usarla:
+  - Sustituye cada {{MARCADOR}} por su contenido, en el idioma activo.
+  - Los bloques entre REPETIR y FIN REPETIR se copian una vez por elemento.
+  - Los bloques OPCIONAL o VARIANTE se dejan solo si aplican (ver diapositivas.md).
+  - Borra todos los comentarios de instrucciones antes de entregar.
+  - Los gráficos son HTML y CSS: solo escribe valores en style="--v:…". No calcules coordenadas.
+      --v   nota de 1 a 5 (puntos, segmentos, barras, posición en la escala) o un recuento
+      --a / --b   peor y mejor nota de una fila en «Criterio a criterio»
+      --o   desplazamiento si dos avatares empatan en la misma nota: -1, 0 o 1
+      --x / --y   posición de un marcador sobre una captura, en %
+  - Avatares de competidores: clase c1, c2, c3, c4 en el orden de la portada, siempre el mismo.
+  - Escribe SIEMPRE el número o s/e visible junto a cada gráfico.
+  - Capturas: incrusta como data:image/…;base64 solo si está permitido; si no, usa el bloque de captura enlazada.
+  - Un solo archivo: no añadas hojas de estilo, fuentes ni scripts externos.
+-->
+<html lang="{{IDIOMA: es | en}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TÍTULO DEL INFORME}}</title>
+<style>
+:root{--ink:#111;--gris:#85837d;--line:#e2ded4;--paper:#fff;--tile:#f2f2ef;--desk:#d9d7d1;--acc:#2f5bea;--acc-t:#e9eefc;--se:#e7e7ea;--vacio:#d6d6d0;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--desk);font-family:Inter,"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;color:var(--ink)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+a{color:inherit}a:focus-visible{outline:3px solid #2f4fb3;outline-offset:2px}
+h1,h2,h3{margin:0}p{margin:.5cqw 0}
+table{border-collapse:collapse;width:100%}
+/* Diapositiva */
+.deck{max-width:1280px;margin:0 auto;padding:2rem 1rem 4rem;display:grid;gap:1.5rem}
+.slide{container-type:inline-size;position:relative;aspect-ratio:16/9;background:var(--paper);border-radius:6px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.in{position:absolute;inset:0;padding:3.4cqw 4.4cqw 4cqw;display:flex;flex-direction:column;font-size:1.1cqw;line-height:1.4}
+.slide.oscura{background:var(--ink);color:#fff}.slide.gris-f{background:var(--tile)}
+.folio{position:absolute;right:4.4cqw;bottom:1.8cqw;font-size:.75cqw;color:var(--gris);letter-spacing:.04em}
+.kicker{display:flex;align-items:center;gap:.8cqw;font-size:.85cqw;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:0 0 1.6cqw -4.4cqw}
+.kicker::before{content:"";width:3.6cqw;height:1px;background:currentColor}
+.t{font-size:2.9cqw;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin-bottom:2cqw}
+.t .gris{font-weight:400}
+.gris{color:var(--gris)}.oscura .gris{color:#8d8d93}
+h3{font-size:1.4cqw;font-weight:700;line-height:1.2}
+.xl{font-size:6.6cqw;line-height:.98;font-weight:300;letter-spacing:-.03em}
+.pie{margin-top:auto;padding-top:1cqw;font-size:.9cqw;color:var(--gris);max-width:72%}
+.idx{display:block;font-size:.75cqw;text-transform:uppercase;letter-spacing:.08em;color:var(--gris);font-weight:600;margin-bottom:.3cqw}
+.ref{font-size:.85em;text-decoration:none;color:#2f4fb3;white-space:nowrap}.oscura .ref{color:#9fb3ff}
+.card{background:var(--tile);border-radius:1cqw;padding:1.8cqw;display:flex;flex-direction:column;gap:.7cqw}
+.card.oscura{background:var(--ink);color:#fff}
+.fila3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2cqw;flex:1}
+.filan{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:1.2cqw;flex:1}
+.destaca{margin-top:1cqw;background:var(--acc);color:#fff;border-radius:1cqw;padding:1.2cqw;font-size:1.05cqw}
+.destaca strong{display:block;font-size:.75cqw;text-transform:uppercase;letter-spacing:.08em;color:#dfe6ff;margin-bottom:.4cqw}
+.lado{font-size:1cqw;display:flex;flex-direction:column;gap:.7cqw}.lado h3{font-size:1.2cqw}
+.chip-r{display:inline-block;font-weight:700;font-size:.85cqw;background:var(--ink);color:#fff;border-radius:.4cqw;padding:.15cqw .55cqw;text-decoration:none}
+.chip-r.nueva{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.tipo{font-weight:700;font-size:.8cqw;text-transform:uppercase;letter-spacing:.06em}
+.tipo-adoptar{color:#1d5a2c}.tipo-mejorar{color:#7a4a00}.tipo-evitar{color:#9b1c22}
+.ev{display:inline-block;font-size:.78cqw;font-weight:700;padding:0 .35cqw;border-radius:.25cqw;border:1px solid currentColor;white-space:nowrap}
+.ev-obs{color:#1d5a2c}.ev-prov{color:#7a4a00}.ev-ter{color:#0b5563}.ev-usu{color:#2a3f8f}.ev-inf{color:#5a2d82}
+/* Avatares de competidores: color suave, inicial fina */
+.av{display:inline-flex;align-items:center;justify-content:center;flex:none;width:1.9cqw;height:1.9cqw;border-radius:50%;font-size:1cqw;font-weight:400;line-height:1}
+.av.l{width:3.2cqw;height:3.2cqw;font-size:1.5cqw;font-weight:300}
+.c1{background:#d6eee6;color:#17614f}.c2{background:#f7dde3;color:#9b2c44}.c3{background:#f9e7c8;color:#7d5200}.c4{background:#e6e0f5;color:#5b3f98}
+/* Puntos de nota: 5 puntos, rellenos según --v */
+.pips{display:inline-block;position:relative;width:3.1cqw;height:.6cqw;background:radial-gradient(circle,var(--vacio) .25cqw,transparent .27cqw) 0 0/.62cqw 100% repeat-x}
+.pips::after{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--v,0) * .62cqw);background:radial-gradient(circle,var(--acc) .25cqw,transparent .27cqw) 0 0/.62cqw 100% repeat-x}
+/* Segmentos de nota: 5 segmentos, rellenos según --v */
+.seg5{display:inline-block;position:relative;width:8.6cqw;height:.75cqw;background:linear-gradient(90deg,var(--vacio) 0 1.45cqw,transparent 1.45cqw) 0 0/1.72cqw 100% repeat-x;border-radius:.2cqw}
+.seg5::after{content:"";position:absolute;inset:0 auto 0 0;width:calc(var(--v,0) * 1.72cqw);background:linear-gradient(90deg,var(--acc) 0 1.45cqw,transparent 1.45cqw) 0 0/1.72cqw 100% repeat-x}
+.oscura .seg5{--vacio:#3a3a3e}
+/* Fila de comparación: avatar, nombre, segmentos, nota */
+.comp-f{display:grid;gap:.6cqw}
+.cf{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:.7cqw;font-size:1.05cqw}
+.cf b{font-size:1.3cqw;min-width:1.2cqw;text-align:right}
+.rotulo{font-size:1cqw;color:var(--gris)}.oscura .rotulo{color:#bdbdc2}
+/* Quién lo hace: avatares de todos, apagados quien no */
+.quien{display:flex;flex-wrap:wrap;gap:.4cqw .9cqw}
+.qn{display:inline-flex;align-items:center;gap:.4cqw;font-size:.95cqw;white-space:nowrap}
+.qn.no{opacity:.3}.qn.no span:last-child{text-decoration:line-through}
+.col .quien{flex-direction:column;gap:.6cqw}.col .qn{font-size:1.2cqw}.col .av{width:2.4cqw;height:2.4cqw;font-size:1.1cqw}
+/* Portada y separadores */
+.portada{margin-top:auto;display:grid;gap:3cqw}
+.portada-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5cqw;font-size:1cqw;color:#c9c9cd;border-top:1px solid #3a3a3e;padding-top:1.6cqw}
+.portada-meta strong{color:#fff}
+.sep{margin-top:auto;display:grid;grid-template-columns:1fr auto;align-items:end;gap:1cqw}
+.sep-num{grid-column:2;grid-row:1/3;font-size:16cqw;font-weight:200;line-height:.8;letter-spacing:-.06em}
+.sep-sub{color:#a9a9ae;font-size:1.3cqw}
+/* 2 · En cifras */
+.cifras{display:grid;grid-template-columns:1fr 1fr 1fr 1.9fr;gap:1.2cqw;flex:1;margin-bottom:1cqw}
+.cifra{background:var(--tile);border-radius:1cqw;padding:1.6cqw;display:flex;flex-direction:column;gap:.8cqw}
+.cifra.oscura{background:var(--ink);color:#fff}
+.cifra .n{font-size:6.4cqw;font-weight:300;line-height:1;letter-spacing:-.04em}.cifra .tx{font-size:1.2cqw}
+.lista-l{list-style:none;margin:1.2cqw 0 0;padding:0}.lista-l li{display:flex;align-items:center;gap:.8cqw;font-size:1.2cqw;font-weight:600;padding:.7cqw 0;border-top:1px solid var(--vacio)}
+.lista-l .av{width:2.6cqw;height:2.6cqw;font-size:1.2cqw}
+.lista-t{margin:1.2cqw 0 0;padding-left:1.2cqw;font-size:1.05cqw;display:grid;gap:.6cqw}
+.lista-c{list-style:none;margin:1.2cqw 0 0;padding:0;display:grid;gap:.4cqw;font-size:1.05cqw}.lista-c li{border-top:1px solid var(--vacio);padding-top:.3cqw}
+.cif-top{display:flex;align-items:flex-end;gap:1.4cqw}.cif-top .tx{margin-bottom:.5cqw}
+.waffle{display:grid;grid-template-columns:repeat(9,1fr);gap:.5cqw;margin-top:1.6cqw}
+.waffle i{aspect-ratio:1;border-radius:.45cqw;background:#4a4a4f}.waffle i.o{background:var(--acc)}
+.wf-ley{font-size:.95cqw;color:#c9c9cd;display:flex;align-items:center;gap:.4cqw;margin:.6cqw 0 0}
+.wf-ley i{display:inline-block;width:.9cqw;height:.9cqw;border-radius:.2cqw;background:#4a4a4f}.wf-ley i.o{background:var(--acc)}
+/* 3 · Conclusiones */
+.num-xl{font-size:5.2cqw;font-weight:300;line-height:1;letter-spacing:-.04em;margin-bottom:1.4cqw}
+.dato{display:flex;flex-direction:column;gap:.9cqw;border-top:1px solid currentColor;padding-top:.7cqw;margin-top:.6cqw}
+/* 4 · Prioridad */
+.card-top{display:flex;gap:.8cqw;align-items:center;margin-bottom:1cqw}
+.ie-mini{font-size:.95cqw;color:var(--gris)}
+/* 5 · Solidez */
+.sol-top{display:flex;justify-content:space-between;align-items:center}
+.nivel{font-size:.8cqw;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gris)}
+.medidor{position:relative;width:20cqw;margin:1.2cqw auto 1.4cqw;text-align:center}.medidor svg{width:100%;display:block}
+.medidor .pct{position:absolute;inset:auto 0 2cqw;font-size:4.6cqw;font-weight:300;letter-spacing:-.03em;line-height:1}.medidor .pct small{font-size:.5em}
+.medidor .cap{display:block;font-size:.95cqw;color:var(--gris);margin-top:-.4cqw}
+.etq{display:grid;gap:.55cqw;border-top:1px solid var(--line);padding-top:1cqw}
+.etq div{display:grid;grid-template-columns:8.6cqw 1fr 1.6cqw;align-items:center;gap:.6cqw;font-size:.9cqw}
+.etq b{text-align:right}
+.cuenta{display:block;height:.7cqw;width:calc(var(--v,0) * .92cqw);max-width:100%;background:radial-gradient(circle,var(--ink) .35cqw,transparent .37cqw) 0 0/.92cqw 100% repeat-x}
+.cuenta.o{background-image:radial-gradient(circle,var(--acc) .35cqw,transparent .37cqw)}
+/* 7 · Mapa de notas */
+.con-lado{display:grid;grid-template-columns:1fr 19cqw;gap:2.4cqw;flex:1}
+.mapa{border-collapse:separate;border-spacing:.25cqw}.mapa th,.mapa td{text-align:center;padding:0}
+.th-tarea{font-size:.9cqw;font-weight:700;padding:.4cqw;border-bottom:1px solid var(--ink)}
+.th-tarea span{display:block;font-weight:400;color:var(--gris);font-size:.78cqw}
+.mapa thead tr+tr th{font-size:.85cqw;font-weight:700;padding:.5cqw .2cqw}.mapa thead .av{display:flex;margin:0 auto .2cqw}
+.mapa tbody th{text-align:left;font-weight:700;font-size:1cqw;padding-right:1cqw}
+.mapa tbody td{background:var(--tile);border-radius:.4cqw}
+.mapa td a{display:flex;flex-direction:column;align-items:center;gap:.3cqw;padding:.5cqw 0 .55cqw;font-size:1.3cqw;font-weight:700;text-decoration:none}
+.mapa .ini{border-left:1.2cqw solid #fff}
+.mapa td.se,.sw.se{background:repeating-linear-gradient(135deg,var(--se) 0 6px,#f4f4f6 6px 12px)}
+.ley{list-style:none;margin:0;padding:0;display:grid;gap:.35cqw}.ley li{display:flex;align-items:center;gap:.7cqw}
+.sw{display:inline-flex;align-items:center;justify-content:center;width:3.1cqw;font-weight:700;font-size:.85cqw;border-radius:.3cqw}
+/* 8 · Criterio a criterio */
+.cc-grid{display:grid;grid-template-columns:repeat(var(--paneles,2),1fr) 15cqw;gap:2.2cqw;flex:1}
+.cc{margin:0;background:var(--tile);border-radius:1cqw;padding:1.2cqw 1.4cqw}
+.cc figcaption{font-size:1.1cqw;font-weight:700;margin-bottom:.8cqw}
+.cc-f{display:grid;grid-template-columns:8.5cqw 1fr 2.6cqw;align-items:center;gap:.6cqw;min-height:3.1cqw;font-size:1cqw;font-weight:600}
+.cc-f.hot .cc-c{color:var(--acc);font-weight:800}
+.cc-p{position:relative;height:2.2cqw;margin:0 1.1cqw;background:linear-gradient(90deg,#e4e4df 1px,transparent 1px) 0 0/25% 100%;border-right:1px solid #e4e4df}
+.cc-r{position:absolute;top:calc(50% - .2cqw);height:.4cqw;border-radius:.2cqw;background:#c9c9c4;left:calc((var(--a) - 1) * 25%);width:calc((var(--b) - var(--a)) * 25%)}
+.cc-f.hot .cc-r{background:var(--acc);height:.55cqw;top:calc(50% - .275cqw)}
+.cc-p .av{position:absolute;top:50%;left:calc((var(--v) - 1) * 25%);transform:translate(calc(-50% + var(--o,0) * 1.1cqw),-50%);box-shadow:0 0 0 .15cqw var(--tile),inset 0 0 0 1px currentColor;font-size:.85cqw;font-weight:500}
+.cc-eje{display:grid;grid-template-columns:8.5cqw 1fr 2.6cqw;gap:.6cqw;font-size:.8cqw;color:var(--gris)}
+.cc-eje span{display:flex;justify-content:space-between;margin:0 .8cqw}.cc-eje i{font-style:normal}
+.cc-se{font-size:.8cqw;font-weight:700;color:var(--gris)}
+.ley-l{display:flex;align-items:center;gap:.6cqw;margin:0}
+.ley-l i{display:inline-block;width:2.4cqw;height:.4cqw;border-radius:.2cqw;background:#c9c9c4}.ley-l i.hot{height:.55cqw;background:var(--acc)}
+/* 9 · Comparativa de funciones */
+.comp th,.comp td{padding:.75cqw .6cqw;text-align:center;border-bottom:1px solid var(--line)}
+.comp thead th{font-size:1.05cqw;font-weight:700;border-bottom:1px solid #c9c5ba;padding-top:1cqw}.comp thead .av{display:flex;margin:0 auto .4cqw}
+.comp tbody th{text-align:left;font-weight:700;font-size:1.05cqw}
+.comp thead th:nth-child(even),.comp td:nth-child(even){background:var(--tile)}
+.comp thead th:nth-child(even){border-radius:1cqw 1cqw 0 0}.comp tbody tr:last-child td:nth-child(even){border-radius:0 0 1cqw 1cqw}
+.si,.no{display:inline-block;width:1.5cqw;height:1.5cqw;border-radius:50%;vertical-align:middle;border:.15cqw solid var(--ink)}
+.si{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 7' fill='none' stroke='white' stroke-width='2.4'/%3E%3C/svg%3E") center/100% no-repeat}
+.no{background:#fff}.se-txt{font-size:.85cqw;font-weight:700;color:var(--gris)}
+.ley2{list-style:none;margin:0;padding:0;display:grid;gap:.6cqw}.ley2 li{display:flex;align-items:center;gap:.7cqw}
+/* 11 · Flujo comparado */
+.cab-flujo{display:flex;justify-content:space-between;align-items:baseline}
+.ley-mk{font-size:.95cqw;color:var(--gris);display:flex;gap:.5cqw;align-items:center}
+.flujo{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:1.6cqw;align-items:start}
+.pant{margin:0}.pant figcaption{font-size:1.3cqw;font-weight:700;margin-bottom:.6cqw;display:flex;align-items:center;gap:.5cqw}
+.pant-img{background:var(--tile);border-radius:1cqw;padding:1cqw 3.4cqw 1cqw 1cqw;display:flex;justify-content:center}
+.cap{position:relative;display:inline-block}.cap img{display:block;max-height:22cqw;max-width:100%;border-radius:.4cqw}
+.mk{position:absolute;left:var(--x);top:var(--y);right:-2.4cqw;border-top:1px solid var(--ink)}
+.mk::before{content:"";position:absolute;left:-.25cqw;top:-.3cqw;width:.55cqw;height:.55cqw;border-radius:50%;background:var(--ink)}
+.mk b,.bol{display:inline-flex;align-items:center;justify-content:center;width:1.6cqw;height:1.6cqw;border-radius:50%;font-size:.85cqw;font-weight:700;border:.12cqw solid var(--ink);flex:none}
+.mk b{position:absolute;right:-1.6cqw;top:-.8cqw}
+.ok b,.bol.ok{background:var(--ink);color:#fff}.ko b,.bol.ko{background:#fff;color:var(--ink)}
+.cap-link{display:flex;flex-direction:column;gap:.5cqw;justify-content:center;min-height:14cqw;padding:1.2cqw;border:1px dashed var(--gris);border-radius:.6cqw;font-size:.95cqw;color:var(--gris)}
+.cap-link a{color:#2f4fb3;font-weight:700}
+.gtit{font-size:.72cqw;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--gris);margin:.8cqw 0 .3cqw}
+.anot{list-style:none;margin:0;padding:0;font-size:.92cqw;display:grid;gap:.45cqw}.anot li{display:flex;gap:.6cqw;align-items:flex-start}
+/* 13 · Ficha */
+.ficha{display:grid;grid-template-columns:1fr 1.05fr;gap:4cqw;flex:1}
+.ficha-izq{display:flex;flex-direction:column}
+.t-ficha{font-size:2.6cqw;font-weight:500;letter-spacing:-.02em;display:flex;align-items:center;gap:.8cqw;margin-bottom:1.6cqw}
+.ficha-desc{font-size:1.9cqw;line-height:1.3;margin:0;letter-spacing:-.01em}
+.notas-t{display:grid;gap:.8cqw;margin-top:1.6cqw}
+.notas-t figure{margin:0;background:var(--tile);border-radius:1cqw;padding:1cqw 1.2cqw}
+.notas-t figcaption{font-size:.75cqw;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--gris);margin-bottom:.5cqw}
+.vbar{list-style:none;margin:0;padding:1.4cqw 0 0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:1cqw}
+.vbar li{display:flex;flex-direction:column;align-items:center;gap:.3cqw;font-size:.8cqw;font-weight:600;color:#4a4842}
+.vb{position:relative;width:100%;height:5.6cqw;background:#ecece8;border-radius:.4cqw}
+.vb::after{content:"";position:absolute;inset:auto 0 0 0;height:calc(var(--v,0) * 20%);background:var(--ink);border-radius:.4cqw}
+.vb b{position:absolute;left:0;right:0;bottom:calc(var(--v,0) * 20% + .15cqw);text-align:center;font-size:1cqw;color:var(--ink)}
+.vbar li.se .vb::after{height:1.1cqw;background:none;border:1px dashed var(--gris)}.vbar li.se .vb b{bottom:1.3cqw;color:var(--gris);font-size:.8cqw}
+.hfilas{display:grid;gap:.6cqw}.hfilas div{display:grid;grid-template-columns:9cqw auto 1fr;align-items:center;gap:.8cqw;font-size:1.05cqw}.hfilas b{font-size:1.3cqw}
+.unica{display:flex;align-items:center;gap:1.2cqw}.unica b{font-size:3.4cqw;font-weight:300;line-height:1}
+.ficha-der{display:flex;flex-direction:column;gap:1.4cqw;padding-top:.4cqw}
+.grupo{background:var(--tile);border-radius:1cqw;padding:1.6cqw 1.8cqw;flex:var(--peso,1)}
+.grupo h3{font-size:1.55cqw;font-weight:800;display:flex;align-items:center;gap:.6cqw;margin-bottom:1cqw}
+.lista-n{margin:0;padding-left:2.2cqw;display:grid;gap:1cqw;font-size:1.4cqw;line-height:1.3}.lista-n li::marker{color:var(--gris);font-weight:600}
+.cita{margin:2cqw 0 0;border-left:.3cqw solid var(--acc);padding-left:1.2cqw}
+.cita p{font-size:1.6cqw;font-style:italic;margin:0}.cita footer{font-size:.8cqw;color:var(--gris);margin-top:.4cqw}
+/* 14 · Tendencias */
+.tag{align-self:flex-start;font-size:.75cqw;font-weight:700;padding:.15cqw .55cqw;border-radius:.3cqw;text-transform:uppercase;letter-spacing:.05em}
+.buena{background:var(--ink);color:#fff}.mala{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.singular{background:var(--acc);color:#fff}
+.ratio{font-size:7cqw;font-weight:300;line-height:1;letter-spacing:-.04em;margin-top:1.4cqw}.ratio small{font-size:.45em;color:var(--gris)}
+.ratio-tx{font-size:1cqw;color:var(--gris);margin:0 0 1.2cqw}.oscura .ratio-tx{color:#bdbdc2}
+.tend h3{font-size:1.7cqw;margin-top:1.2cqw}.tend p{font-size:1.2cqw}
+/* 15 · Oportunidades */
+.op{background:#fff;border-radius:1.2cqw;padding:1.8cqw;display:flex;flex-direction:column;gap:.9cqw}
+.op-ico{width:3.6cqw;height:3.6cqw;border-radius:50%;background:var(--tile);display:flex;align-items:center;justify-content:center;font-size:1.7cqw;font-weight:700}
+.op h3{font-size:1.7cqw;font-weight:800;margin-top:.6cqw}.op p{font-size:1.25cqw}
+.op-viz{margin-top:1cqw;display:flex;flex-direction:column;gap:.6cqw}
+.op-pie{margin-top:auto;border-top:1px solid var(--line);padding-top:.9cqw;display:flex;gap:.5cqw}
+/* 17 · Impacto y esfuerzo */
+.ie-grid{display:grid;grid-template-columns:38cqw 1fr;gap:3cqw;flex:1;align-items:start}
+.ie{border-collapse:separate;border-spacing:.35cqw}.ie th,.ie td{text-align:center;vertical-align:middle}
+.ie thead th{font-size:.85cqw;font-weight:600;padding:.4cqw .6cqw;color:var(--gris)}
+.ie tbody th{font-size:.85cqw;font-weight:400;color:var(--gris);padding:0 .8cqw;text-align:right}.ie tbody th strong{color:var(--ink);font-size:1.1cqw}
+.ie tbody td{height:10cqw;width:10cqw;background:var(--tile);border-radius:.8cqw}.ie td .chip-r{font-size:1cqw;margin:.15cqw}
+.ie td.alta{background:var(--acc-t)}.ie td.alta .chip-r{background:var(--acc)}
+.ie-ley{list-style:none;margin:0;padding:0;display:grid;gap:1cqw;font-size:1.2cqw}.ie-ley li{display:flex;gap:.8cqw;align-items:baseline}
+/* Tablas de texto */
+.tt{font-size:1.05cqw}.tt th,.tt td{border-bottom:1px solid var(--line);text-align:left;vertical-align:top;padding:.75cqw .7cqw}
+.tt thead th{font-size:.78cqw;text-transform:uppercase;letter-spacing:.06em;color:var(--gris);font-weight:700;border-bottom:1.5px solid var(--ink)}
+.tt tbody th{font-weight:700}
+.prio{font-weight:700}.prio-alta{color:#9b1c22}.prio-media{color:#7a4a00}.prio-baja{color:var(--gris)}
+.porq{font-size:1.15cqw}.porq td,.porq th{padding:.62cqw .7cqw}.porq tbody th{width:13%}.porq td:nth-child(2){width:15%}.porq td:last-child{width:16%}
+.nota{display:inline-flex;align-items:center;gap:.5cqw;font-weight:700;background:var(--tile);border-radius:.3cqw;padding:.1cqw .5cqw}.nota.se{background:repeating-linear-gradient(135deg,var(--se) 0 6px,#f4f4f6 6px 12px)}
+.nota-l{display:block;font-size:.85cqw;color:var(--gris);margin-top:.25cqw}
+.lims{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2cqw}.lims p{font-size:1.2cqw}
+.eti{font-size:.8cqw;text-transform:uppercase;letter-spacing:.08em;color:var(--gris);font-weight:700}
+td:target,tr:target{outline:.25cqw solid #2f4fb3;outline-offset:-.25cqw}
+@media print{@page{size:1920px 1080px;margin:0}body{background:#fff}.deck{max-width:none;padding:0;gap:0;display:block}
+.slide{width:1920px;border-radius:0;box-shadow:none;break-after:page}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main class="deck">
+
+<!-- ============ 1 · PORTADA ============ -->
+<section class="slide oscura" aria-label="Diapositiva 1: Portada"><div class="in">
+  <div class="kicker">{{PRODUCTO}} · Benchmark de UX</div>
+  <div class="portada">
+    <h1 class="xl">{{RETO EN POCAS PALABRAS}}<br><span class="gris">{{SEGUNDA LÍNEA}}</span></h1>
+    <div class="portada-meta">
+      <p><strong>Reto</strong><br>{{RETO DE DISEÑO EN UNA FRASE}}</p>
+      <p><strong>Revisión</strong><br>{{MODO}} · Enfoque {{ENFOQUE}} · {{ALCANCE}}<br>{{PLATAFORMA}} · {{AAAA-MM-DD}}</p>
+      <p><strong>Tipo</strong><br>Revisión experta hecha por un agente. No es un test con usuarios ni una auditoría de accesibilidad.</p>
+    </div>
+  </div>
+</div><span class="folio">{{PRODUCTO}} · Benchmark de UX · 01/{{TOTAL}}</span></section>
+
+<!-- ============ 2 · EN CIFRAS ============ -->
+<section class="slide" aria-label="Diapositiva 2: La revisión en cifras"><div class="in">
+  <div class="kicker">Alcance</div>
+  <h2 class="t">La revisión en cifras</h2>
+  <div class="cifras">
+    <div class="cifra"><span class="n">{{Nº COMPETIDORES}}</span><span class="tx">competidores</span>
+      <ul class="lista-l">
+        <!-- REPETIR: competidor -->
+        <li><span class="av c1" aria-hidden="true">{{INICIAL}}</span>{{COMPETIDOR}}</li>
+        <!-- FIN REPETIR -->
+      </ul></div>
+    <div class="cifra"><span class="n">{{Nº TAREAS}}</span><span class="tx">tareas</span>
+      <ol class="lista-t">
+        <!-- REPETIR: tarea -->
+        <li>{{TAREA COMO OBJETIVO DEL USUARIO}}</li>
+        <!-- FIN REPETIR -->
+      </ol></div>
+    <div class="cifra"><span class="n">{{Nº CRITERIOS}}</span><span class="tx">criterios</span>
+      <ul class="lista-c">
+        <!-- REPETIR: solo los criterios usados -->
+        <li>{{CRITERIO}}</li>
+        <!-- FIN REPETIR -->
+      </ul></div>
+    <div class="cifra oscura">
+      <div class="cif-top"><span class="n">{{Nº EVIDENCIAS}}</span><span class="tx">evidencias<br><small class="gris">con fuente, fecha y etiqueta</small></span></div>
+      <!-- Un <i> por evidencia: primero las observadas con class="o", luego el resto sin clase. -->
+      <div class="waffle" aria-hidden="true"><i class="o"></i><i></i></div>
+      <p class="wf-ley"><i class="o"></i><strong>{{Nº OBSERVADAS}}</strong>&nbsp;observadas &nbsp; <i></i><strong>{{Nº RESTO}}</strong>&nbsp;de segunda mano o inferidas</p>
+    </div>
+  </div>
+</div><span class="folio">{{PRODUCTO}} · Benchmark de UX · 02/{{TOTAL}}</span></section>
+
+<!-- ============ 3 · TRES CONCLUSIONES ============ -->
+<section class="slide" aria-label="Diapositiva 3: Tres conclusiones"><div class="in">
+  <div class="kicker">Resumen</div>
+  <h2 class="t">Tres conclusiones</h2>
+  <div class="fila3">
+    <!-- REPETIR: 3 conclusiones. La primera lleva class="card oscura"; las demás, class="card". -->
+    <article class="card oscura">
+      <span class="num-xl">01</span>
+      <h3>{{CONCLUSIÓN}}</h3>
+      <p>{{FRASE DE APOYO CON EL DATO}}</p>
+      <div class="dato">
+        <!-- VARIANTE A · una nota que compara competidores: filas de peor a mejor nota -->
+        <span class="rotulo">{{CRITERIO}} · tarea {{N}} · nota de 1 a 5</span>
+        <div class="comp-f" role="img" aria-label="{{CRITERIO}} en la tarea {{N}}: {{COMPETIDOR}} {{NOTA}}, …">
+          <!-- REPETIR: competidor -->
+          <div class="cf"><span class="av c1" aria-hidden="true">{{INICIAL}}</span><span>{{COMPETIDOR}}</span><span class="seg5" style="--v:{{NOTA}}"></span><b>{{NOTA}}</b></div>
+          <!-- FIN REPETIR -->
+        </div>
+        <!-- VARIANTE B · cuántos lo hacen: todos los competidores, class="qn no" quien no lo hace
+        <span class="rotulo">{{K}} de {{N}} competidores lo hacen</span>
+        <div class="quien" role="img" aria-label="{{K}} de {{N}} competidores lo hacen: {{NOMBRES}}">
+          <span class="qn"><span class="av c1" aria-hidden="true">{{INICIAL}}</span><span>{{COMPETIDOR}}</span></span>
+          <span class="qn no"><span class="av c2" aria-hidden="true">{{INICIAL}}</span><span>{{COMPETIDOR}}</span></span>
+        </div>
+        -->
+      </div>
+    </article>
+    <!-- FIN REPETIR -->
+  </div>
+</div><span class="folio">{{PRODUCTO}} · Benchmark de UX · 03/{{TOTAL}}</span></section>
+
+<!-- ============ 4 · QUÉ HACER PRIMERO ============ -->
+<section class="slide" aria-label="Diapositiva 4: Qué hacer primero"><div class="in">
+  <div class="kicker">Resumen</div>
+  <h2 class="t">Qué hacer primero <span class="gris">· prioridad alta</span></h2>
+  <div class="fila3">
+    <!-- REPETIR: recomendaciones de prioridad alta, máximo 3 -->
+    <article class="card">
+      <div class="card-top"><span class="chip-r">{{R1}}</span><span class="tipo tipo-{{adoptar|mejorar|evitar}}">{{TIPO}}</span></div>
+      <h3>{{RECOMENDACIÓN}}</h3>
+      <p class="ie-mini">Impacto {{alto|medio|bajo}} · Esfuerzo {{alto|medio|bajo}}</p>
+      <p>{{MOTIVO}}</p>
+    </article>
+    <!-- FIN REPETIR -->
+  </div>
+  <p class="pie">La prioridad es una propuesta y se puede cambiar. Todas las recomendaciones están en la sección 04.</p>
+</div><span class="folio">{{PRODUCTO}} · Benchmark de UX · 04/{{TOTAL}}</span></section>
+
+<!-- ============ 5 · SOLIDEZ ============ -->
+<section class="slide" aria-label="Diapositiva 5: Cuánto se ha visto de verdad"><div class="in">
+  <div class="kicker">Resumen</div>
+  <h2 class="t">¿Cuánto se ha visto <span class="gris">de verdad?</span></h2>
+  <div class="filan" style="--n:{{Nº COMPETIDORES}}">
+    <!-- REPETIR: competidor. Porcentaje = observadas / total, redondeado. Solidez: alta ≥60 %, media 35–60 %, baja <35 %. -->
+    <article class="card">
+      <div class="sol-top"><h3><span class="av c1" aria-hidden="true">{{INICIAL}}</span> {{COMPETIDOR}}</h3><span class="nivel">Solidez {{alta|media|baja}}</span></div>
+      <div class="medidor" role="img" aria-label="{{PCT}} % observado: {{OBS}} de {{TOTAL EVIDENCIAS}} evidencias">
+        <svg viewBox="0 0 200 112" aria-hidden="true"><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#e4e4df" stroke-width="16" stroke-linecap="round"/><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#2f5bea" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="{{PCT}} 100"/></svg>
+        <span class="pct">{{PCT}}<small>%</small></span><span class="cap">observado · {{OBS}} de {{TOTAL EVIDENCIAS}} evidencias</span>
+      </div>
+      <div class="etq">
+        <div><span>Observado</span><span class="cuenta o" style="--v:{{Nº}}"></span><b>{{Nº}}</b></div>
+        <div><span>Según el proveedor</span><span class="cuenta" style="--v:{{Nº}}"></span><b>{{Nº}}</b></div>
+        <div><span>Según terceros</span><span class="cuenta" style="--v:{{Nº}}"></span><b>{{Nº}}</b></div>
+        <div><span>Según usuarios</span><span class="cuenta" style="--v:{{Nº}}"></span><b>{{Nº}}</b></div>
+        <div><span>Inferido</span><span class="cuenta" style="--v:{{Nº}}"></span><b>{{Nº}}</b></div>
+      </div>
+    </article>
+    <!-- FIN REPETIR -->
+  </div>
+  <p class="pie">Porcentaje de evidencias observadas en el producto, en Mobbin o en capturas. Solidez alta: 60 % o más; media: 35–60 %; baja: menos de 35 %.</p>
+</div><span class="folio">{{PRODUCTO}} · Benchmark de UX · 05/{{TOTAL}}</span></section>
+
+<!-- ============ SEPARADOR (repite para 01 Resultados, 02 Flujos comparados, 03 Hallazgos, 04 Recomendaciones, 05 Anexo) ============ -->
+<section class="slide oscura" aria-label="Diapositiva {{NN}}: {{SECCIÓN}}"><div class="in">
+  <div class="sep"><span class="sep-num">{{01}}</span><h2 class="xl">{{SECCIÓN}}</h2><p class="sep-sub">{{SUBTÍTULO}}</p></div>
+</div><span class="folio">{{PRODUCTO}} · Benchmark de UX · {{NN}}/{{TOTAL}}</span></section>
+
+<!-- ============ 7 · MAPA DE NOTAS (máximo 2 tareas por diapositiva) ============ -->
+<section class="slide" aria-label="Diapositiva {{NN}}: Mapa de notas"><div class="in">
+  <div class="kicker">01 · Resultados</div>
+  <h2 class="t">Mapa de notas</h2>
+  <div class="con-lado">
+    <table class="mapa">
+      <caption class="vh">Notas por criterio, tarea y competidor</caption>
+      <thead>
+        <tr><td></td>
+          <!-- REPETIR: tarea. colspan = nº de competidores -->
+          <th scope="colgroup" colspan="{{Nº COMPETIDORES}}" class="th-tarea">Tarea {{N}}<span>{{TAREA}}</span></th>
+          <!-- FIN REPETIR -->
+        </tr>
+        <tr><td></td>
+          <!-- REPETIR: por cada tarea, todos los competidores. El primero de cada tarea lleva class="ini". -->
+          <th scope="col" class="ini"><span class="av c1" aria-hidden="true">{{INICIAL}}</span>{{COMPETIDOR}}</th>
+          <!-- FIN REPETIR -->
+        </tr>
+      </thead>
+      <tbody>
+        <!-- REPETIR: solo los criterios usados -->
+        <tr><th scope="row">{{CRITERIO}}</th>
+          <!-- REPETIR: celda por tarea y competidor. Sin evidencia: <td class="se"><a href="#…">s/e</a></td> -->
+          <td class="ini"><a href="#p-{{tarea}}-{{competidor}}-{{criterio}}" aria-label="{{COMPETIDOR}}, {{CRITERIO}}, tarea {{N}}: {{NOTA}}, {{SIGNIFICADO}}">{{NOTA}}<span class="pips" style="--v:{{NOTA}}"></span></a></td>
+          <!-- FIN REPETIR -->
+        </tr>
+        <!-- FIN REPETIR -->
+      </tbody>
+    </table>
+    <aside class="lado">
+      <h3>Cómo leerlo</h3>
+      <ul class="ley">
+        <li><span class="sw"><span class="pips" style="--v:1"></span></span>No se completa</li>
+        <li><span class="sw"><span class="pips" style="--v:2"></span></span>Mucha dificultad</li>
+        <li><span class="sw"><span class="pips" style="--v:3"></span></span>Fricción</li>
+        <li><span class="sw"><span class="pips" style="--v:4"></span></span>Fricción menor</li>
+        <li><span class="sw"><span class="pips" style="--v:5"></span></span>Fluido</li>
+        <li><span class="sw se">s/e</span>Sin evidencia</li>
+      </ul>
+      <p>Se compara criterio a criterio: no hay totales ni ganador. El porqué de cada nota está en el anexo.</p>
+      <div class="destaca"><strong>Lo que más destaca</strong>{{DIFERENCIA MÁS GRANDE, CON NOTAS}}</div>
+    </aside>
+  </div>
+</div><span class="folio">{{PRODUCTO}} · Benchmark de UX · {{NN}}/{{TOTAL}}</span></section>
+
+<!-- ============ 8 · CRITERIO A CRITERIO (quítala si solo hay 1 criterio; máximo 2 tareas por diapositiva) ============ -->
+<section class="slide" aria-label="Diapositiva {{NN}}: Criterio a criterio"><div class="in">
+  <div class="kicker">01 · Resultados</div>
+  <h2 class="t">Criterio a criterio <span class="gris">· dónde está la distancia</span></h2>
+  <div class="cc-grid" style="--paneles:{{1|2}}">
+    <!-- REPETIR: tarea -->
+    <figure class="cc" role="img" aria-label="Tarea {{N}}. {{CRITERIO}}: {{COMPETIDOR}} {{NOTA}}, …; …">
+      <figcaption><span class="idx">Tarea {{N}}</span>{{TAREA}}</figcaption>
+      <div class="cc-eje" aria-hidden="true"><span></span><span><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i></span><span></span></div>
+      <!-- REPETIR: criterio usado. Añade class="hot" a la fila si la mejor y la peor nota se separan 3 puntos o más.
+           --a = peor nota, --b = mejor nota. Avatares que empatan: --o:-1 y --o:1 (si son tres: -1, 0, 1).
+           Competidor sin evidencia: no lleva avatar; su inicial va en la última columna ("s/e N"). -->
+      <div class="cc-f hot" aria-hidden="true"><span class="cc-c">{{CRITERIO}}</span>
+        <span class="cc-p"><i class="cc-r" style="--a:{{PEOR}};--b:{{MEJOR}}"></i>
+          <span class="av c1" style="--v:{{NOTA}};--o:0">{{INICIAL}}</span>
+        </span><span class="cc-se">{{s/e + INICIAL, o vacío}}</span></div>
+      <!-- FIN REPETIR -->
+    </figure>
+    <!-- FIN REPETIR -->
+    <aside class="lado">
+      <ul class="ley2">
+        <!-- REPETIR: competidor -->
+        <li><span class="av c1" aria-hidden="true">{{INICIAL}}</span>{{COMPETIDOR}}</li>
+        <!-- FIN REPETIR -->
+      </ul>
+      <p class="ley-l"><i class="hot"></i>Distancia de 3 puntos o más</p>
+      <p class="ley-l"><i></i>Distancia menor</p>
+      <p>Cada avatar es la nota de 1 a 5. La línea une la peor y la mejor. <span class="se-txt">s/e</span>: sin evidencia, fuera de la escala.</p>
+      <div class="destaca"><strong>La mayor distancia</strong>{{CRITERIO Y TAREA: N PUNTOS ENTRE … Y …}}</div>
+    </aside>
+  </div>
+</div><span class="folio">{{PRODUCTO}} · Benchmark de UX · {{NN}}/{{TOTAL}}</span></section>
+
+<!-- ============ 9 · COMPARATIVA DE FUNCIONES (OPCIONAL) ============ -->
+<section class="slide" aria-label="Diapositiva {{NN}}: Comparativa de funciones"><div class="in">
+  <div class="kicker">01 · Resultados</div>
+  <h2 class="t">Comparativa de funciones</h2>
+  <div class="con-lado">
+    <table class="comp">
+      <caption class="vh">Funciones de cada competidor</caption>
+      <thead><tr><td></td>
+        <!-- REPETIR: competidor -->
+        <th scope="col"><span class="av c1" aria-hidden="true">{{INICIAL}}</span>{{COMPETIDOR}}</th>
+        <!-- FIN REPETIR -->
+      </tr></thead>
+      <tbody>
+        <!-- REPETIR: función. Una celda por competidor: sí, no o s/e -->
+        <tr><th scope="row">{{FUNCIÓN}}</th>
+          <td><span class="si" aria-hidden="true"></span><span class="vh">Sí</span></td>
+          <td><span class="no" aria-hidden="true"></span><span class="vh">No</span></td>
+          <td><span class="se-txt">s/e</span></td>
+        </tr>
+        <!-- FIN REPETIR -->
+      </tbody>
+    </table>
+    <aside class="lado">
+      <ul class="ley2"><li><span class="si"></span>Lo ofrece</li><li><span class="no"></span>No lo ofrece</li><li><span class="se-txt">s/e</span>No se ha podido ver</li></ul>
+      <p>{{DE DÓNDE SALE: OBSERVADO O SEGÚN EL PROVEEDOR, CON FUENTES}}</p>
+      <div class="destaca"><strong>Nadie lo ofrece</strong>{{FUNCIÓN QUE NO TIENE NADIE}}</div>
+    </aside>
+  </div>
+</div><span class="folio">{{PRODUCTO}} · Benchmark de UX · {{NN}}/{{TOTAL}}</span></section>
+
+<!-- ============ 11 · FLUJO COMPARADO (una por momento clave de una tarea) ============ -->
+<section class="slide" aria-label="Diapositiva {{NN}}: {{MOMENTO}}"><div class="in">
+  <div class="kicker">02 · Flujos · Tarea {{N}}</div>
+  <div class="cab-flujo"><h2 class="t">{{MOMENTO DEL FLUJO}}</h2>
+    <p class="ley-mk"><span class="bol ok">1</span> Funciona <span class="bol ko">1</span> Falla</p></div>
+  <div class="flujo" style="--n:{{Nº COMPETIDORES}}">
+    <!-- REPETIR: competidor -->
+    <figure class="pant">
+      <figcaption><span class="av c1" aria-hidden="true">{{INICIAL}}</span>{{COMPETIDOR}}</figcaption>
+      <div class="pant-img">
+        <!-- VARIANTE A · captura incrustada (solo si está permitido). Un marcador por nota:
+             --x / --y = posición del elemento en la captura, en %. class="mk ok" funciona, class="mk ko" falla. -->
+        <div class="cap">
+          <img src="data:image/png;base64,{{…}}" alt="{{QUÉ MUESTRA LA CAPTURA Y POR QUÉ IMPORTA}}">
+          <span class="mk ok" style="--x:{{40%}};--y:{{20%}}" aria-hidden="true"><b>1</b></span>
+        </div>
+        <!-- VARIANTE B · captura enlazada (Mobbin u otras que no permiten incrustar). Sin marcadores.
+        <div class="cap-link"><span>Captura no incrustada por sus condiciones de uso.</span><a href="{{URL}}">Ver en {{FUENTE}} ↗</a><span>{{QUÉ SE VE, EN UNA FRASE}}</span></div>
+        -->
+      </div>
+      <div>
+        <p class="gtit">Funciona</p>
+        <ul class="anot">
+          <!-- REPETIR -->
+          <li><span class="bol ok" aria-hidden="true">{{N}}</span><span>{{QUÉ FUNCIONA}} <a class="ref" href="#f{{N}}">[{{N}}]</a></span></li>
+          <!-- FIN REPETIR -->
+        </ul>
+        <p class="gtit">Falla</p>
+        <ul class="anot">
+          <!-- REPETIR -->
+          <li><span class="bol ko" aria-hidden="true">{{N}}</span><span>{{QUÉ FALLA}} <a class="ref" href="#f{{N}}">[{{N}}]</a></span></li>
+          <!-- FIN REPETIR -->
+        </ul>
+      </div>
+    </figure>
+    <!-- FIN REPETIR -->
+  </div>
+</div><span class="folio">{{PRODUCTO}} · Benchmark de UX · {{NN}}/{{TOTAL}}</span></section>
+
+<!-- ============ 13 · FICHA DE COMPETIDOR (una por competidor) ============ -->
+<section class="slide" aria-label="Diapositiva {{NN}}: Ficha de {{COMPETIDOR}}"><div class="in">
+  <div class="kicker">03 · Hallazgos · Ficha</div>
+  <div class="ficha">
+    <div class="ficha-izq">
+      <h2 class="t-ficha"><span class="av l c1" aria-hidden="true">{{INICIAL}}</span>{{COMPETIDOR}}</h2>
+      <p class="ficha-desc">{{COMPETIDOR}} apuesta por la <strong>{{PALABRA CLAVE}}</strong>: {{POSICIONAMIENTO EN UNA FRASE}} <strong>{{OTRA PALABRA CLAVE}}</strong>.</p>
+      <div class="notas-t">
+        <!-- REPETIR: tarea. Usa la variante según el número de criterios (references/diapositivas.md). -->
+        <figure role="img" aria-label="Notas de {{COMPETIDOR}} en la tarea {{N}}: {{CRITERIO}} {{NOTA}}, …">
+          <figcaption>Tarea {{N}}</figcaption>
+          <!-- VARIANTE 5 O MÁS CRITERIOS · barras verticales. Sin evidencia: <li class="se"><span class="vb"><b>s/e</b></span>{{ABREV}}</li> -->
+          <ol class="vbar" aria-hidden="true">
+            <li style="--v:{{NOTA}}"><span class="vb"><b>{{NOTA}}</b></span>{{ABREVIATURA DEL CRITERIO}}</li>
+          </ol>
+          <!-- VARIANTE 2 A 4 CRITERIOS · filas horizontales
+          <div class="hfilas" aria-hidden="true"><div><span>{{CRITERIO}}</span><span class="seg5" style="--v:{{NOTA}}"></span><b>{{NOTA}}</b></div></div>
+          -->
+          <!-- VARIANTE 1 CRITERIO · nota en grande
+          <div class="unica" aria-hidden="true"><b>{{NOTA}}</b><span class="seg5" style="--v:{{NOTA}}"></span><span>{{CRITERIO}} · {{SIGNIFICADO}}</span></div>
+          -->
+        </figure>
+        <!-- FIN REPETIR -->
+      </div>
+      <!-- OPCIONAL: cita de usuario real, con fuente -->
+      <blockquote class="cita"><p>«{{CITA LITERAL}}»</p><footer>{{FUENTE Y FECHA}} · <span class="ev ev-usu">Según usuarios</span> <a class="ref" href="#f{{N}}">[{{N}}]</a></footer></blockquote>
+    </div>
+    <div class="ficha-der">
+      <!-- --peso = nº de puntos + 1, para que cada bloque ocupe alto según su contenido -->
+      <div class="grupo" style="--peso:{{Nº ACIERTOS + 1}}"><h3><span aria-hidden="true">✅</span> Aciertos</h3>
+        <ol class="lista-n">
+          <!-- REPETIR -->
+          <li>{{ACIERTO}} <a class="ref" href="#f{{N}}">[{{N}}]</a></li>
+          <!-- FIN REPETIR -->
+        </ol></div>
+      <div class="grupo" style="--peso:{{Nº FALLOS + 1}}"><h3><span aria-hidden="true">❌</span> Fallos</h3>
+        <ol class="lista-n">
+          <!-- REPETIR -->
+          <li>{{FALLO}} <a class="ref" href="#f{{N}}">[{{N}}]</a></li>
+          <!-- FIN REPETIR -->
+        </ol></div>
+    </div>
+  </div>
+</div><span class="folio">{{PRODUCTO}} · Benchmark de UX · {{NN}}/{{TOTAL}}</span></section>
+
+<!-- ============ 14 · TENDENCIAS Y SOLUCIONES SINGULARES ============ -->
+<section class="slide" aria-label="Diapositiva {{NN}}: Tendencias y soluciones singulares"><div class="in">
+  <div class="kicker">03 · Hallazgos</div>
+  <h2 class="t">Tendencias y soluciones singulares</h2>
+  <div class="fila3 tend">
+    <!-- REPETIR: hasta 3. Etiqueta: class="tag buena" Tendencia buena · class="tag mala" Tendencia mala · class="tag singular" Solución singular (esa tarjeta lleva class="card col oscura"). -->
+    <article class="card col">
+      <span class="tag buena">Tendencia buena</span>
+      <div class="ratio">{{K}}<small>/{{N}}</small></div>
+      <p class="ratio-tx">competidores lo hacen</p>
+      <div class="quien" role="img" aria-label="{{K}} de {{N}} competidores lo hacen: {{NOMBRES}}">
+        <!-- REPETIR: todos los competidores; class="qn no" quien no lo hace -->
+        <span class="qn"><span class="av c1" aria-hidden="true">{{INICIAL}}</span><span>{{COMPETIDOR}}</span></span>
+        <!-- FIN REPETIR -->
+      </div>
+      <h3>{{PATRÓN}}</h3>
+      <p>{{QUIÉN Y CÓMO}} <a class="ref" href="#f{{N}}">[{{N}}]</a></p>
+    </article>
+    <!-- FIN REPETIR -->
+  </div>
+</div><span class="folio">{{PRODUCTO}} · Benchmark de UX · {{NN}}/{{TOTAL}}</span></section>
+
+<!-- ============ 15 · OPORTUNIDADES ============ -->
+<section class="slide gris-f" aria-label="Diapositiva {{NN}}: Oportunidades"><div class="in">
+  <div class="kicker">03 · Hallazgos</div>
+  <h2 class="t">Oportunidades para {{PRODUCTO}}</h2>
+  <div class="filan" style="--n:{{3|4}}">
+    <!-- REPETIR: oportunidad (3 o 4) -->
+    <article class="op">
+      <span class="op-ico" aria-hidden="true">{{SÍMBOLO SIMPLE: € ✓ ↺ ▦}}</span>
+      <h3>{{OPORTUNIDAD}}</h3>
+      <p>{{EXPLICACIÓN}}</p>
+      <div class="op-viz">
+        <!-- Dato visual: VARIANTE A o B de la diapositiva 3 (filas de nota o quién lo hace), con su rótulo -->
+      </div>
+      <p class="op-pie"><a class="chip-r" href="#{{R1}}">{{R1}}</a><!-- o, si no hay recomendación: <span class="chip-r nueva">Nueva</span> --></p>
+    </article>
+    <!-- FIN REPETIR -->
+  </div>
+</div><span class="folio">{{PRODUCTO}} · Benchmark de UX · {{NN}}/{{TOTAL}}</span></section>
+
+<!-- ============ 17 · IMPACTO Y ESFUERZO ============ -->
+<section class="slide" aria-label="Diapositiva {{NN}}: Impacto y esfuerzo"><div class="in">
+  <div class="kicker">04 · Recomendaciones</div>
+  <h2 class="t">Impacto y esfuerzo</h2>
+  <div class="ie-grid">
+    <table class="ie">
+      <caption class="vh">Recomendaciones por impacto y esfuerzo</caption>
+      <thead><tr><td></td><th scope="col">Esfuerzo bajo</th><th scope="col">Esfuerzo medio</th><th scope="col">Esfuerzo alto</th></tr></thead>
+      <tbody>
+        <!-- Pon cada código como <a class="chip-r" href="#R1">R1</a> en su celda. Las celdas de prioridad alta llevan class="alta". -->
+        <tr><th scope="row">Impacto<br><strong>alto</strong></th><td class="alta"></td><td class="alta"></td><td></td></tr>
+        <tr><th scope="row">Impacto<br><strong>medio</strong></th><td></td><td></td><td></td></tr>
+        <tr><th scope="row">Impacto<br><strong>bajo</strong></th><td></td><td></td><td></td></tr>
+      </tbody>
+    </table>
+    <ol class="ie-ley">
+      <!-- REPETIR: recomendación -->
+      <li><span class="chip-r">{{R1}}</span>{{RECOMENDACIÓN}}</li>
+      <!-- FIN REPETIR -->
+    </ol>
+  </div>
+</div><span class="folio">{{PRODUCTO}} · Benchmark de UX · {{NN}}/{{TOTAL}}</span></section>
+
+<!-- ============ 18 · TODAS LAS RECOMENDACIONES ============ -->
+<section class="slide" aria-label="Diapositiva {{NN}}: Recomendaciones"><div class="in">
+  <div class="kicker">04 · Recomendaciones</div>
+  <h2 class="t">Todas las recomendaciones</h2>
+  <table class="tt">
+    <thead><tr><th scope="col">#</th><th scope="col">Prioridad</th><th scope="col">Tipo</th><th scope="col">Recomendación</th><th scope="col">Impacto</th><th scope="col">Esfuerzo</th><th scope="col">Motivo</th></tr></thead>
+    <tbody>
+      <!-- REPETIR: recomendación, ordenadas por prioridad -->
+      <tr id="{{R1}}"><td><span class="chip-r">{{R1}}</span></td><td><span class="prio prio-{{alta|media|baja}}">{{PRIORIDAD}}</span></td><td><span class="tipo tipo-{{adoptar|mejorar|evitar}}">{{TIPO}}</span></td><td>{{RECOMENDACIÓN}}</td><td>{{IMPACTO}}</td><td>{{ESFUERZO}}</td><td>{{MOTIVO}} <a class="ref" href="#f{{N}}">[{{N}}]</a></td></tr>
+      <!-- FIN REPETIR -->
+    </tbody>
+  </table>
+  <p class="pie">El esfuerzo es una estimación hecha desde fuera, sin conocer el sistema de {{PRODUCTO}}.</p>
+</div><span class="folio">{{PRODUCTO}} · Benchmark de UX · {{NN}}/{{TOTAL}}</span></section>
+
+<!-- ============ 20 · PORQUÉS (una por competidor y tarea) ============ -->
+<section class="slide" aria-label="Diapositiva {{NN}}: Porqués de {{COMPETIDOR}}, tarea {{N}}"><div class="in">
+  <div class="kicker">05 · Anexo · {{COMPETIDOR}}</div>
+  <h2 class="t"><span class="av c1" aria-hidden="true">{{INICIAL}}</span> {{COMPETIDOR}} <span class="gris">· Tarea {{N}}: {{TAREA}}</span></h2>
+  <table class="tt porq">
+    <thead><tr><th scope="col">Criterio</th><th scope="col">Nota</th><th scope="col">Por qué</th><th scope="col">Evidencia</th></tr></thead>
+    <tbody>
+      <!-- REPETIR: criterio usado. Sin evidencia: <span class="nota se">s/e</span> y significado «Sin evidencia».
+           Etiqueta: ev-obs Observado · ev-prov Según el proveedor · ev-ter Según terceros · ev-usu Según usuarios · ev-inf Inferido -->
+      <tr id="p-{{tarea}}-{{competidor}}-{{criterio}}"><th scope="row">{{CRITERIO}}</th>
+        <td><span class="nota">{{NOTA}}<span class="pips" style="--v:{{NOTA}}"></span></span><span class="nota-l">{{SIGNIFICADO}}</span></td>
+        <td>{{POR QUÉ, EN UNA FRASE CONCRETA}}</td>
+        <td><span class="ev ev-obs">Observado</span> <a class="ref" href="#f{{N}}">[{{N}}]</a></td></tr>
+      <!-- FIN REPETIR -->
+    </tbody>
+  </table>
+</div><span class="folio">{{PRODUCTO}} · Benchmark de UX · {{NN}}/{{TOTAL}}</span></section>
+
+<!-- ============ 21 · FUENTES ============ -->
+<section class="slide" aria-label="Diapositiva {{NN}}: Fuentes"><div class="in">
+  <div class="kicker">05 · Anexo</div>
+  <h2 class="t">Fuentes</h2>
+  <table class="tt">
+    <thead><tr><th scope="col">#</th><th scope="col">Fuente</th><th scope="col">Tipo</th><th scope="col">Consulta</th><th scope="col">Etiqueta</th></tr></thead>
+    <tbody>
+      <!-- REPETIR: fuente. Tipo: Producto, Mobbin, Captura aportada, Ayuda, Proveedor, Terceros, Reseñas. Si hay más de 12, sigue en otra diapositiva. -->
+      <tr id="f{{N}}"><td>{{N}}</td><td><a href="{{URL}}">{{DESCRIPCIÓN}}</a></td><td>{{TIPO}}</td><td>{{AAAA-MM-DD}}</td><td><span class="ev ev-obs">Observado</span></td></tr>
+      <!-- FIN REPETIR -->
+    </tbody>
+  </table>
+</div><span class="folio">{{PRODUCTO}} · Benchmark de UX · {{NN}}/{{TOTAL}}</span></section>
+
+<!-- ============ 22 · LÍMITES ============ -->
+<section class="slide" aria-label="Diapositiva {{NN}}: Límites de esta revisión"><div class="in">
+  <div class="kicker">05 · Anexo</div>
+  <h2 class="t">Límites de esta revisión</h2>
+  <div class="lims">
+    <article class="card"><span class="eti">Tipo de revisión</span><p>Revisión experta hecha por un agente. No sustituye un test con usuarios.</p></article>
+    <article class="card"><span class="eti">Accesibilidad</span><p>Comprobación básica, no auditoría ni certificación WCAG. {{QUÉ SE COMPROBÓ Y CÓMO}}</p></article>
+    <!-- REPETIR: otros límites: No visto, Producto privado, Capturas, Mobbin, Seguridad (contenido sospechoso ignorado) -->
+    <article class="card"><span class="eti">{{LÍMITE}}</span><p>{{EXPLICACIÓN}}</p></article>
+    <!-- FIN REPETIR -->
+  </div>
+  <p class="pie">Método basado en las evaluaciones competitivas de usabilidad de <a href="https://www.nngroup.com/articles/competitive-usability-evaluations/">Nielsen Norman Group</a>.</p>
+</div><span class="folio">{{PRODUCTO}} · Benchmark de UX · {{NN}}/{{TOTAL}}</span></section>
+
+</main>
+</body>
+</html>
